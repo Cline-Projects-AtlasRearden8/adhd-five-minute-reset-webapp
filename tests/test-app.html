@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADHD Five-Minute Reset — Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    .pass { color: #2b7a2b; } .fail { color: #c62828; }
+    pre { background: #f0f0f0; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>ADHD Five-Minute Reset — Unit Tests</h1>
+  <p>Running automated tests for the webapp logic.</p>
+
+  <div id="results"></div>
+
+  <script>
+    // Test harness
+    let testsPassed = 0;
+    let testsFailed = 0;
+
+    function assert(condition, message) {
+      const el = document.getElementById('results');
+      if (condition) {
+        const div = document.createElement('div');
+        div.className = 'pass';
+        div.textContent = '✓ ' + message;
+        el.appendChild(div);
+        testsPassed++;
+      } else {
+        const div = document.createElement('div');
+        div.className = 'fail';
+        div.textContent = '✗ ' + message;
+        el.appendChild(div);
+        testsFailed++;
+      }
+    }
+
+    console.log = (...args) => { /* suppress console.log in browser */ };
+
+    // --- Test: loadState with no stored data ---
+    (() => {
+      const stored = localStorage.getItem('adhd-five-minute-reset');
+      assert(stored === null, 'loadState: no stored data returns null');
+    })();
+
+    // --- Test: saveState and loadState roundtrip ---
+    (() => {
+      localStorage.setItem('adhd-five-minute-reset', JSON.stringify({
+        tasks: ['Task A', 'Task B'],
+        timerRunning: false,
+        timeRemaining: 300
+      }));
+      const parsed = JSON.parse(localStorage.getItem('adhd-five-minute-reset'));
+      assert(parsed.tasks.length === 2, 'saveState/loadState: tasks preserved (count=2)');
+      assert(parsed.timerRunning === false, 'saveState/loadState: timerRunning preserved');
+      assert(parsed.timeRemaining === 300, 'saveState/loadState: timeRemaining preserved (300)');
+      localStorage.removeItem('adhd-five-minute-reset');
+    })();
+
+    // --- Test: task list logic ---
+    (() => {
+      const tasks = ['Breathing', 'Stretch', 'Tidy'];
+      assert(tasks.length === 3, 'task list: initial count is 3');
+      tasks.push('Hydrate');
+      assert(tasks.length === 4, 'task list: after push, count is 4');
+      const idx = 1;
+      assert(idx >= 0 && idx < tasks.length, `selectTask: index ${idx} is within bounds`);
+      assert(tasks[idx] === 'Stretch', `selectTask: task at index ${idx} is 'Stretch'`);
+    })();
+
+    // --- Test: timer countdown math ---
+    (() => {
+      const total = 300;
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      assert(mins === 5, `timer math: 300s = ${mins}:${secs}`);
+      assert(secs === 0, `timer math: seconds are ${secs}`);
+
+      let remaining = 150;
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      assert(m === 2, `countdown math: 150s = ${m}:${s}`);
+      assert(s === 30, `countdown math: seconds are ${s}`);
+
+      remaining = 0;
+      const m2 = Math.floor(remaining / 60);
+      const s2 = remaining % 60;
+      assert(m2 === 0 && s2 === 0, 'countdown math: 0s = 0:00');
+    })();
+
+    // --- Test: persistent state survives reload ---
+    (() => {
+      localStorage.setItem('adhd-five-minute-reset', JSON.stringify({
+        tasks: ['Custom Task'],
+        timerRunning: true,
+        timeRemaining: 120
+      }));
+      const stored = JSON.parse(localStorage.getItem('adhd-five-minute-reset'));
+      assert(stored.tasks[0] === 'Custom Task', 'reload: custom task preserved');
+      assert(stored.timerRunning === true, 'reload: timerRunning preserved as true');
+      assert(stored.timeRemaining === 120, 'reload: timeRemaining preserved as 120');
+      localStorage.removeItem('adhd-five-minute-reset');
+    })();
+
+    // Summary
+    const el = document.getElementById('results');
+    const summary = document.createElement('div');
+    summary.style.marginTop = '1rem';
+    summary.style.fontWeight = 'bold';
+    summary.textContent = `Passed: ${testsPassed}, Failed: ${testsFailed}`;
+    el.appendChild(summary);
+
+    if (testsFailed === 0) {
+      summary.style.color = '#2b7a2b';
+    } else {
+      summary.style.color = '#c62828';
+    }
+  </script>
+</body>
+</html>

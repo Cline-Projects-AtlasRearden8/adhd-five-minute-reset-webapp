@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADHD Five-Minute Reset</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>5‑Minute Reset</h1>
+      <p>Pick a task, start the timer, and reset in five minutes.</p>
+    </header>
+
+    <section class="task-picker" id="taskPicker">
+      <h2>Select a task</h2>
+      <ul id="taskList"></ul>
+      <button class="add-task" id="addTaskBtn">Add custom task</button>
+    </section>
+
+    <section class="timer" id="timer">
+      <div class="timer-display" id="timerDisplay">5:00</div>
+      <button class="start-btn" id="startBtn">Start</button>
+      <button class="stop-btn" id="stopBtn" disabled>Stop</button>
+    </section>
+
+    <footer>
+      <p>Data stored in localStorage. Offline first. <a href="https://dylanasdale.github.io" target="_blank" rel="noopener">Asdale Dynamics</a></p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
